@@ -31,47 +31,59 @@ $pageTitle = 'Find jobs';
 require __DIR__ . '/includes/header.php';
 ?>
 
-<main id="main" class="page-width jobs-page">
-    <section class="search-panel" aria-labelledby="search-title">
-        <h1 id="search-title">Find a job</h1>
+<main id="main">
+    <header class="board-heading">
+        <div class="page-width">
+            <h1>Find your next job</h1>
+            <p>Browse open roles and apply directly to employers.</p>
+        </div>
+    </header>
 
-        <form class="job-search" method="get">
-            <div class="search-field">
-                <label for="search">Keyword</label>
-                <input id="search" name="search" type="search" value="<?= h($search) ?>" placeholder="Job title, skill, or company">
-            </div>
-            <div class="search-field">
-                <label for="location">Location</label>
-                <input id="location" name="location" type="search" value="<?= h($location) ?>" placeholder="City or remote">
-            </div>
-            <button class="button button-primary" type="submit">Search jobs</button>
-        </form>
-    </section>
-
-    <div class="listings-layout">
-        <section class="job-results" aria-labelledby="results-title">
-            <div class="section-top">
-                <div>
-                    <h2 id="results-title"><?= $filtered ? 'Search results' : 'Latest job listings' ?></h2>
-                    <p><?= $count ?> <?= $count === 1 ? 'role' : 'roles' ?> found</p>
-                </div>
+    <div class="page-width listings-layout">
+        <section class="search-panel" aria-labelledby="search-title">
+            <div class="filter-heading">
+                <h2 id="search-title">Search jobs</h2>
                 <?php if ($filtered): ?>
                     <a href="index.php">Clear filters</a>
                 <?php endif; ?>
             </div>
+            <form class="job-search" method="get">
+                <div class="search-field">
+                    <label for="search">Keyword</label>
+                    <input id="search" name="search" type="search" value="<?= h($search) ?>" placeholder="Title, skill, or company">
+                </div>
+                <div class="search-field">
+                    <label for="location">Location</label>
+                    <input id="location" name="location" type="search" value="<?= h($location) ?>" placeholder="City or remote">
+                </div>
+                <button class="button button-primary" type="submit">Search jobs</button>
+            </form>
+        </section>
+
+        <section class="job-results" aria-labelledby="results-title">
+            <div class="section-top">
+                <h2 id="results-title"><?= $filtered ? 'Search results' : 'Latest job listings' ?></h2>
+                <p class="result-count"><?= $count ?> <?= $count === 1 ? 'role' : 'roles' ?> found</p>
+            </div>
 
             <?php while ($job = $jobs->fetch_assoc()): ?>
+                <?php $postedAt = strtotime($job['created_at'] ?? ''); ?>
                 <article class="listing-card">
                     <div class="listing-copy">
                         <h3><a href="job-details.php?id=<?= (int) $job['id'] ?>"><?= h($job['title']) ?></a></h3>
+                        <p class="listing-company"><?= h($job['company_name'] ?: 'Employer') ?></p>
                         <ul class="listing-meta" aria-label="Role details">
-                            <li><?= h($job['company_name'] ?: 'Employer') ?></li>
                             <li><?= h($job['location']) ?></li>
                             <?php if (!empty($job['salary'])): ?><li><?= h($job['salary']) ?></li><?php endif; ?>
                         </ul>
                         <p class="listing-description"><?= h($job['description']) ?></p>
                     </div>
-                    <a class="button button-primary listing-action" href="apply.php?job_id=<?= (int) $job['id'] ?>">Apply now</a>
+                    <div class="listing-actions">
+                        <?php if ($postedAt !== false): ?>
+                            <time datetime="<?= date('Y-m-d', $postedAt) ?>">Posted <?= date('M j, Y', $postedAt) ?></time>
+                        <?php endif; ?>
+                        <a class="button button-outline" href="apply.php?job_id=<?= (int) $job['id'] ?>">Apply now</a>
+                    </div>
                 </article>
             <?php endwhile; ?>
 
@@ -87,22 +99,20 @@ require __DIR__ . '/includes/header.php';
         </section>
 
         <aside class="listings-aside" aria-label="<?= isset($status) ? 'Application overview' : 'For employers' ?>">
-            <?php if (isset($status)): ?>
-                <div class="aside-card">
+            <div class="aside-card">
+                <?php if (isset($status)): ?>
                     <h2>Your applications</h2>
                     <dl class="aside-stats">
                         <div><dt>Submitted</dt><dd><?= (int) $status['total'] ?></dd></div>
                         <div><dt>Accepted</dt><dd><?= (int) $status['accepted'] ?></dd></div>
                     </dl>
-                    <a class="button button-primary" href="seeker/dashboard.php">My applications</a>
-                </div>
-            <?php else: ?>
-                <div class="aside-card">
+                    <a class="aside-link" href="seeker/dashboard.php">My applications</a>
+                <?php else: ?>
                     <h2>For employers</h2>
                     <p>Post jobs and review applications from your dashboard.</p>
-                    <a class="button button-outline" href="<?= h($employerLink) ?>">Post a job</a>
-                </div>
-            <?php endif; ?>
+                    <a class="aside-link" href="<?= h($employerLink) ?>">Post a job</a>
+                <?php endif; ?>
+            </div>
         </aside>
     </div>
 </main>
