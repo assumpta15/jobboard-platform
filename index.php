@@ -4,14 +4,14 @@ if (isset($_GET['search']) || isset($_GET['location'])) {
     return;
 }
 
-session_start();
-require __DIR__ . '/config/db.php';
+require_once __DIR__ . '/includes/listings.php';
+$conn = null;
+if (!jobboardDemo()) {
+    session_start();
+    require __DIR__ . '/config/db.php';
+}
 
-$latestJobs = $conn->query(
-    'SELECT jobs.id, jobs.title, jobs.location, jobs.salary, users.company_name
-     FROM jobs JOIN users ON jobs.employer_id = users.id
-     ORDER BY jobs.created_at DESC LIMIT 3'
-);
+$latestJobs = openJobs($conn, limit: 3);
 $pageTitle = 'Find your next role';
 $activePage = 'home';
 require __DIR__ . '/includes/header.php';
@@ -39,9 +39,9 @@ require __DIR__ . '/includes/header.php';
             <h2 id="latest-title">Latest openings</h2>
             <a class="button button-outline" href="jobs.php">Browse all jobs</a>
         </div>
-        <?php if ($latestJobs->num_rows): ?>
+        <?php if ($latestJobs): ?>
             <div class="featured-grid">
-                <?php while ($job = $latestJobs->fetch_assoc()): ?>
+                <?php foreach ($latestJobs as $job): ?>
                     <article class="featured-job">
                         <p class="featured-company"><?= h($job['company_name'] ?: 'Employer') ?></p>
                         <h3><a href="job-details.php?id=<?= (int) $job['id'] ?>"><?= h($job['title']) ?></a></h3>
@@ -50,7 +50,7 @@ require __DIR__ . '/includes/header.php';
                             <?php if (!empty($job['salary'])): ?><li><?= h($job['salary']) ?></li><?php endif; ?>
                         </ul>
                     </article>
-                <?php endwhile; ?>
+                <?php endforeach; ?>
             </div>
         <?php else: ?>
             <div class="empty-state"><h3>No open roles yet</h3></div>

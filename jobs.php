@@ -1,23 +1,17 @@
 <?php
-session_start();
-require __DIR__ . '/config/db.php';
+require_once __DIR__ . '/includes/listings.php';
+$conn = null;
+if (!jobboardDemo()) {
+    session_start();
+    require __DIR__ . '/config/db.php';
+}
 
 $search = trim((string) filter_input(INPUT_GET, 'search'));
 $location = trim((string) filter_input(INPUT_GET, 'location'));
 $filtered = $search !== '' || $location !== '';
 
-$listing = $conn->prepare(
-    "SELECT jobs.*, users.company_name
-     FROM jobs
-     JOIN users ON jobs.employer_id = users.id
-     WHERE CONCAT_WS(' ', jobs.title, jobs.description, users.company_name) LIKE CONCAT('%', ?, '%')
-       AND COALESCE(jobs.location, '') LIKE CONCAT('%', ?, '%')
-     ORDER BY jobs.created_at DESC"
-);
-$listing->bind_param('ss', $search, $location);
-$listing->execute();
-$jobs = $listing->get_result();
-$count = $jobs->num_rows;
+$jobs = openJobs($conn, $search, $location);
+$count = count($jobs);
 
 if (($_SESSION['role'] ?? null) === 'seeker' && isset($_SESSION['user_id'])) {
     $seekerId = (int) $_SESSION['user_id'];
@@ -60,7 +54,7 @@ require __DIR__ . '/includes/header.php';
                 <p class="result-count"><?= $count ?> <?= $count === 1 ? 'role' : 'roles' ?> found</p>
             </div>
 
-            <?php while ($job = $jobs->fetch_assoc()): ?>
+            <?php foreach ($jobs as $job): ?>
                 <?php $postedAt = strtotime($job['created_at'] ?? ''); ?>
                 <article class="listing-card">
                     <div class="listing-copy">
@@ -76,10 +70,10 @@ require __DIR__ . '/includes/header.php';
                         <?php if ($postedAt !== false): ?>
                             <time datetime="<?= date('Y-m-d', $postedAt) ?>">Posted <?= date('M j, Y', $postedAt) ?></time>
                         <?php endif; ?>
-                        <a class="button button-outline" href="apply.php?job_id=<?= (int) $job['id'] ?>">Apply now</a>
+                        <a class="button button-outline" href="<?= h(applicationLink((int) $job['id'])) ?>">Apply now</a>
                     </div>
                 </article>
-            <?php endwhile; ?>
+            <?php endforeach; ?>
 
             <?php if (!$count): ?>
                 <div class="empty-state">

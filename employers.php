@@ -1,5 +1,6 @@
 <?php
-session_start();
+require_once __DIR__ . '/includes/jobboard-mode.php';
+if (!jobboardDemo()) session_start();
 
 $pageTitle = 'For employers';
 $activePage = 'employers';
@@ -14,10 +15,10 @@ $isEmployer = $signedIn && $role === 'employer';
                 <h1 id="employer-title">Build your <em>team.</em></h1>
                 <p>Publish job openings, review applications, and manage hiring from one dashboard.</p>
                 <div class="hero-actions">
-                    <a class="button button-orange" href="<?= h($employerLink) ?>"><?= $isEmployer ? 'Post a job' : 'Create an employer account' ?></a>
+                    <a class="button button-orange" href="<?= h($employerLink) ?>"><?= jobboardDemo() ? 'Try the employer demo' : ($isEmployer ? 'Post a job' : 'Create an employer account') ?></a>
                     <?php if ($isEmployer): ?>
                         <a class="button button-outline" href="employer/dashboard.php">Go to dashboard</a>
-                    <?php elseif (!$signedIn): ?>
+                    <?php elseif (!$signedIn && !jobboardDemo()): ?>
                         <a class="button button-outline" href="login.php">Sign in</a>
                     <?php endif; ?>
                 </div>

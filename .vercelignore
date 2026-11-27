@@ -1,0 +1,16 @@
+/.git
+/.vercel
+/screenshots
+/uploads
+/config
+/employer
+/seeker
+/apply.php
+/get-applicants.php
+/job.php
+/login.php
+/logout.php
+/post-job.php
+/register.php
+/update-status.php
+.env*

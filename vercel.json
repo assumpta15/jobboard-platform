@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "outputDirectory": "public",
+  "buildCommand": "mkdir -p public/assets && cp assets/style.css assets/career-workspace.jpg assets/hiring-team.jpg public/assets/",
+  "functions": {
+    "api/index.php": {
+      "runtime": "vercel-php@0.7.4",
+      "includeFiles": "{index.php,jobs.php,employers.php,job-details.php,demo.php,includes/**}"
+    }
+  },
+  "rewrites": [
+    { "source": "/", "destination": "/api/index.php?page=home" },
+    { "source": "/index.php", "destination": "/api/index.php?page=home" },
+    { "source": "/jobs.php", "destination": "/api/index.php?page=jobs" },
+    { "source": "/employers.php", "destination": "/api/index.php?page=employers" },
+    { "source": "/job-details.php", "destination": "/api/index.php?page=details" },
+    { "source": "/job.php", "destination": "/api/index.php?page=details" },
+    { "source": "/demo.php", "destination": "/api/index.php?page=demo" }
+  ]
+}

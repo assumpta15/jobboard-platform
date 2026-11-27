@@ -41,5 +41,9 @@ Move the project to XAMPP htdocs and run:
 
 http://localhost/jobboard
 
+## Vercel demo
+
+Browse sample listings, try an application, or post an example role in the [live JobBoard demo](https://assumpta-jobboard-demo.vercel.app/). Demo changes are saved in your browser.
+
 ## Author
 Assumpta Ozor

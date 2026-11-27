@@ -1,10 +1,13 @@
 <?php
+require_once __DIR__ . '/jobboard-mode.php';
+
 $pageTitle = $pageTitle ?? 'Find jobs';
 $basePath = $basePath ?? '';
 $activePage = $activePage ?? '';
 $role = $_SESSION['role'] ?? null;
 $signedIn = isset($_SESSION['user_id']);
-$employerLink = $signedIn && $role === 'employer' ? $basePath . 'post-job.php' : $basePath . 'register.php?role=employer';
+$employerLink = $basePath . ($signedIn && $role === 'employer' ? 'post-job.php' : 'register.php?role=employer');
+if (jobboardDemo()) $employerLink = $basePath . 'demo.php?view=employer';
 
 function h($value): string
 {
@@ -38,7 +41,9 @@ function h($value): string
         </div>
 
         <div class="nav-actions">
-            <?php if ($signedIn): ?>
+            <?php if (jobboardDemo()): ?>
+                <a class="button button-outline" href="<?= h($basePath) ?>demo.php">Try the demo</a>
+            <?php elseif ($signedIn): ?>
                 <a class="button button-outline" href="<?= h($basePath) ?>logout.php">Sign out</a>
             <?php else: ?>
                 <a href="<?= h($basePath) ?>login.php">Sign in</a>
@@ -47,3 +52,6 @@ function h($value): string
         </div>
     </nav>
 </header>
+<?php if (jobboardDemo()): ?>
+    <div class="demo-notice"><p class="page-width">Portfolio demo with sample jobs. Changes are saved in this browser.</p></div>
+<?php endif; ?>
