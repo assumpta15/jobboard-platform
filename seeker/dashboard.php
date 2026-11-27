@@ -16,93 +16,41 @@ WHERE applications.seeker_id = '$user_id'
 ORDER BY applications.id DESC";
 
 $result = mysqli_query($conn,$sql);
+$pageTitle = 'My applications';
+$basePath = '../';
+require __DIR__ . '/../includes/header.php';
 ?>
+<main id="main" class="subpage subpage-wide">
+    <header class="page-top">
+        <div>
+            <h1>My applications</h1>
+            <p>Welcome, <?= h($_SESSION['name']) ?>. Track the roles you’ve applied for.</p>
+        </div>
+        <a class="button button-primary" href="../index.php">Browse jobs</a>
+    </header>
 
+    <?php if (isset($_GET['submitted'])): ?>
+        <p class="notice" role="status">Application submitted.</p>
+    <?php endif; ?>
 
-<!DOCTYPE html>
-<html>
-<head>
-<title>My Applications</title>
-<link rel="stylesheet" href="../assets/style.css">
-</head>
+    <?php while ($application = $result->fetch_assoc()): ?>
+        <article class="dashboard-card">
+            <div>
+                <h2><?= h($application['title']) ?></h2>
+                <ul class="tags" aria-label="Role details">
+                    <li><?= h($application['location']) ?></li>
+                    <?php if (!empty($application['salary'])): ?><li><?= h($application['salary']) ?></li><?php endif; ?>
+                </ul>
+            </div>
+            <span class="status status-<?= h($application['status']) ?>"><?= h(ucfirst($application['status'])) ?></span>
+        </article>
+    <?php endwhile; ?>
 
-<body>
-
-<div class="navbar">
-
-<div class="logo">JobBoard</div>
-
-<div class="nav-links">
-<a href="../index.php">Jobs</a>
-<a href="dashboard.php">My Applications</a>
-<a href="../logout.php">Logout</a>
-</div>
-
-</div>
-
-
-<div class="container">
-
-<h2>My Applications</h2>
-
-<p class="welcome">
-Welcome, <?php echo $_SESSION['name']; ?>
-</p>
-
-<?php
-
-if(mysqli_num_rows($result) > 0){
-
-while($row = mysqli_fetch_assoc($result)){
-
-?>
-
-<div class="job-card">
-
-<div class="job-info">
-
-<h3><?php echo $row['title']; ?></h3>
-
-<p><strong>Location:</strong> <?php echo $row['location']; ?></p>
-
-<p><strong>Salary:</strong> <?php echo $row['salary']; ?></p>
-
-<p class="status">
-Status: <?php echo ucfirst($row['status']); ?>
-</p>
-
-</div>
-
-</div>
-
-<?php
-
-}
-
-}else{
-
-?>
-
-<div class="empty-state">
-
-<h3>No Applications Yet</h3>
-
-<p>You haven't applied to any jobs yet.</p>
-
-<a href="../index.php" class="btn primary-btn">Browse Jobs</a>
-
-</div>
-
-<?php } ?>
-
-
-<footer class="footer">
-
-© 2026 JobBoard. All rights reserved.
-
-</footer>
-
-</div>
-
-</body>
-</html>
+    <?php if (!$result->num_rows): ?>
+        <div class="empty-state">
+            <h2>No applications yet</h2>
+            <p>Submitted applications will appear here with their current status.</p>
+        </div>
+    <?php endif; ?>
+</main>
+<?php require __DIR__ . '/../includes/footer.php'; ?>

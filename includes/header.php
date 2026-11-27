@@ -1,18 +1,49 @@
-<div style="background:#2d6cdf;padding:15px;color:white">
+<?php
+$pageTitle = $pageTitle ?? 'Find jobs';
+$basePath = $basePath ?? '';
+$role = $_SESSION['role'] ?? null;
+$signedIn = isset($_SESSION['user_id']);
+$employerLink = $signedIn ? $basePath . 'post-job.php' : $basePath . 'register.php?role=employer';
 
-<a href="index.php" style="color:white;text-decoration:none">Home</a>
+function h($value): string
+{
+    return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+?>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f8f4">
+    <title><?= h($pageTitle) ?> | JobBoard</title>
+    <link rel="stylesheet" href="<?= h($basePath) ?>assets/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+    <nav class="page-width site-nav" aria-label="Main navigation">
+        <a class="brand" href="<?= h($basePath) ?>index.php">
+            <span class="brand-mark" aria-hidden="true"></span>
+            JobBoard<span class="brand-dot">.</span>
+        </a>
 
-&nbsp;&nbsp;
+        <div class="nav-links">
+            <a href="<?= h($basePath) ?>index.php"<?= $pageTitle === 'Find jobs' ? ' aria-current="page"' : '' ?>>Find jobs</a>
+            <?php if ($role === 'employer'): ?>
+                <a href="<?= h($basePath) ?>employer/dashboard.php">Employer dashboard</a>
+            <?php elseif ($role === 'seeker'): ?>
+                <a href="<?= h($basePath) ?>seeker/dashboard.php">My applications</a>
+            <?php endif; ?>
+        </div>
 
-<a href="login.php" style="color:white">Login</a>
-
-&nbsp;&nbsp;
-
-<a href="register.php" style="color:white">Register</a>
-
-</div>
-<footer style="text-align:center;margin-top:40px;padding:20px;color:#777">
-
-© 2026 JobBoard. All rights reserved.
-
-</footer>
+        <div class="nav-actions">
+            <?php if ($signedIn): ?>
+                <a class="button button-outline" href="<?= h($basePath) ?>logout.php">Sign out</a>
+            <?php else: ?>
+                <a href="<?= h($basePath) ?>login.php">Sign in</a>
+                <a class="button button-primary" href="<?= h($basePath) ?>register.php">Create account</a>
+            <?php endif; ?>
+        </div>
+    </nav>
+</header>

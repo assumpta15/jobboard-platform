@@ -36,128 +36,71 @@ WHERE jobs.employer_id='$user_id'
 ORDER BY applications.id DESC";
 
 $app_result = mysqli_query($conn,$app_sql);
+$pageTitle = 'Employer dashboard';
+$basePath = '../';
+require __DIR__ . '/../includes/header.php';
 ?>
+<main id="main" class="subpage subpage-wide">
+    <header class="page-top">
+        <div>
+            <h1>Employer dashboard</h1>
+            <p>Manage job listings and review applications.</p>
+        </div>
+        <a href="../post-job.php" class="button button-primary">Post a job</a>
+    </header>
+    <?php if (isset($_GET['status'])): ?>
+        <p class="notice" role="status">Application status updated.</p>
+    <?php elseif (isset($_GET['posted'])): ?>
+        <p class="notice" role="status">Your job is now posted.</p>
+    <?php endif; ?>
 
-<!DOCTYPE html>
-<html>
-<head>
-<title>Employer Dashboard</title>
-<link rel="stylesheet" href="../assets/style.css">
-</head>
+    <dl class="metrics" aria-label="Hiring overview">
+        <div class="metric"><dt>Posted jobs</dt><dd><?= (int) $count ?></dd></div>
+        <div class="metric"><dt>Applications received</dt><dd><?= (int) $applications ?></dd></div>
+    </dl>
 
-<body>
+    <section class="dashboard-section" aria-labelledby="posted-title">
+        <h2 id="posted-title">Your posted jobs</h2>
+        <?php while ($job = $result->fetch_assoc()): ?>
+            <article class="dashboard-card">
+                <div>
+                    <h3><?= h($job['title']) ?></h3>
+                    <ul class="tags" aria-label="Role details">
+                        <li><?= h($job['location']) ?></li>
+                        <?php if (!empty($job['salary'])): ?><li><?= h($job['salary']) ?></li><?php endif; ?>
+                    </ul>
+                    <p><?= h($job['description']) ?></p>
+                </div>
+                <a class="button button-outline" href="../job-details.php?id=<?= (int) $job['id'] ?>">View listing</a>
+            </article>
+        <?php endwhile; ?>
+        <?php if (!$count): ?>
+            <div class="empty-state">
+                <h3>No jobs posted yet</h3>
+                <p>Publish your first listing to start receiving applications.</p>
+            </div>
+        <?php endif; ?>
+    </section>
 
-<div class="container">
-
-<h2>Employer Dashboard</h2>
-
-<?php
-if(isset($_GET['status'])){
-echo "<p class='success-msg'>Application status updated successfully.</p>";
-}
-
-if(isset($_GET['posted'])){
-echo "<p class='success-msg'>Job posted successfully!</p>";
-}
-?>
-
-<a href="../post-job.php" class="btn">Post New Job</a>
-
-<br><br>
-
-<h3>Your Posted Jobs</h3>
-
-<?php
-while($job = mysqli_fetch_assoc($result)){
-?>
-
-<div class="job-card">
-
-<div class="job-info">
-
-<h3><?php echo $job['title']; ?></h3>
-
-<p><?php echo $job['description']; ?></p>
-
-<p><strong>Location:</strong> <?php echo $job['location']; ?></p>
-
-<p><strong>Salary:</strong> <?php echo $job['salary']; ?></p>
-
-</div>
-
-</div>
-
-<?php } ?>
-
-<br>
-
-<h3>Dashboard Overview</h3>
-
-<div class="stat-card blue">
-<?php echo $applications ?> Applications
-</div>
-
-<div class="stat-card green">
-<?php echo $count ?> Jobs Posted
-</div>
-
-<div class="stat-card orange">
-Interviews
-</div>
-
-<br>
-
-<h3>Applications Received</h3>
-
-<?php
-while($app = mysqli_fetch_assoc($app_result)){
-?>
-
-<div class="job-card">
-
-<div class="job-info">
-
-<h4><?php echo $app['title']; ?></h4>
-
-<p><strong>Applicant:</strong> <?php echo $app['name']; ?></p>
-
-<p><strong>Email:</strong> <?php echo $app['email']; ?></p>
-
-<p><strong>Status:</strong> <?php echo ucfirst($app['status']); ?></p>
-
-</div>
-
-<div>
-
-<a href="../uploads/<?php echo $app['cv']; ?>" class="action-btn" download>
-Download CV
-</a>
-
-<br><br>
-
-<a href="../update-status.php?id=<?php echo $app['id']; ?>&status=accepted" class="action-btn">
-Accept
-</a>
-
-<a href="../update-status.php?id=<?php echo $app['id']; ?>&status=rejected" class="action-btn">
-Reject
-</a>
-
-</div>
-
-</div>
-
-<?php } ?>
-
-<br>
-
-<a href="../logout.php" class="logout-btn">Logout</a>
-
-<footer class="footer">
-© 2026 JobBoard. All rights reserved.
-</footer>
-
-</div>
-
-</body>
-</html>
+    <section class="dashboard-section" aria-labelledby="applicants-title">
+        <h2 id="applicants-title">Applications received</h2>
+        <?php while ($app = $app_result->fetch_assoc()): ?>
+            <article class="dashboard-card">
+                <div>
+                    <h3><?= h($app['name']) ?></h3>
+                    <p><?= h($app['title']) ?> &middot; <?= h($app['email']) ?></p>
+                    <div class="dashboard-actions">
+                        <a class="button button-outline" href="../uploads/<?= rawurlencode($app['cv']) ?>" download>Download CV</a>
+                        <a class="button button-primary" href="../update-status.php?id=<?= (int) $app['id'] ?>&amp;status=accepted">Accept</a>
+                        <a class="button button-danger" href="../update-status.php?id=<?= (int) $app['id'] ?>&amp;status=rejected">Reject</a>
+                    </div>
+                </div>
+                <span class="status status-<?= h($app['status']) ?>"><?= h(ucfirst($app['status'])) ?></span>
+            </article>
+        <?php endwhile; ?>
+        <?php if (!$applications): ?>
+            <div class="empty-state"><h3>No applications received yet</h3></div>
+        <?php endif; ?>
+    </section>
+</main>
+<?php require __DIR__ . '/../includes/footer.php'; ?>

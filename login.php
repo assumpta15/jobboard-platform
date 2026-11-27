@@ -45,47 +45,31 @@ $error = "Account not found.";
 }
 
 }
+$pageTitle = 'Sign in';
+require __DIR__ . '/includes/header.php';
 ?>
-
-<!DOCTYPE html>
-<html>
-<head>
-<title>Login</title>
-<link rel="stylesheet" href="assets/style.css">
-</head>
-
-<body>
-
-<div class="form-box">
-
-<h2>Login</h2>
-
-<?php
-if($error){
-echo "<p class='error-msg'>$error</p>";
-}
-?>
-
-<form method="POST">
-
-<input type="email" name="email" placeholder="Email" required>
-
-<input type="password" name="password" placeholder="Password" required>
-
-<button class="btn" name="login">Login</button>
-
-<p class="auth-link">
-Don't have an account? 
-<a href="register.php">Register</a>
-</p>
-
-</form>
-
-</div>
-
-<footer class="footer">
-© 2026 JobBoard. All rights reserved.
-</footer>
-
-</body>
-</html>
+<main id="main" class="subpage">
+    <section class="panel form-panel" aria-labelledby="login-title">
+        <h1 id="login-title">Sign in</h1>
+        <p>Access your applications or employer dashboard.</p>
+        <?php if (isset($_GET['registered'])): ?>
+            <p class="notice" role="status">Account created. You can now sign in.</p>
+        <?php endif; ?>
+        <?php if ($error): ?>
+            <p class="notice notice-error" role="alert"><?= h($error) ?></p>
+        <?php endif; ?>
+        <form method="post">
+            <div class="form-field">
+                <label for="email">Email address</label>
+                <input type="email" id="email" name="email" autocomplete="email" required>
+            </div>
+            <div class="form-field">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" autocomplete="current-password" required>
+            </div>
+            <button class="button button-primary" name="login">Sign in</button>
+        </form>
+        <p class="auth-link">New to JobBoard? <a href="register.php">Create an account</a></p>
+    </section>
+</main>
+<?php require __DIR__ . '/includes/footer.php'; ?>

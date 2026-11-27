@@ -38,7 +38,7 @@ $res = mysqli_query($conn,$check);
 
 if(mysqli_num_rows($res) > 0){
 
-echo "<div class='error-msg'>You already applied for this job.</div>";
+$feedback = "You’ve already applied for this role.";
 
 }else{
 
@@ -51,20 +51,12 @@ VALUES
 
 if(mysqli_query($conn,$sql)){
 
-echo "<div class='success-msg'>
-Application submitted successfully.<br>
-Redirecting to your dashboard...
-</div>";
-
-echo "<script>
-setTimeout(function(){
-window.location.href = 'seeker/dashboard.php';
-},2000);
-</script>";
+header("Location: seeker/dashboard.php?submitted=1");
+exit();
 
 }else{
 
-echo "<div class='error-msg'>Error submitting application</div>";
+$feedback = "Could not submit your application. Please try again.";
 
 }
 
@@ -72,41 +64,32 @@ echo "<div class='error-msg'>Error submitting application</div>";
 
 }
 
+$pageTitle = 'Apply for a job';
+require __DIR__ . '/includes/header.php';
 ?>
-
-<!DOCTYPE html>
-<html>
-<head>
-<title>Apply for Job</title>
-<link rel="stylesheet" href="assets/style.css">
-</head>
-
-<body>
-
-<div class="form-box">
-
-<h2>Apply for Job</h2>
-
-<form method="POST" enctype="multipart/form-data">
-
-<label>Upload CV</label>
-<input type="file" name="cv" required>
-
-<label>Cover Letter</label>
-<textarea name="cover_letter" placeholder="Write a short cover letter"></textarea>
-
-<label>LinkedIn Profile</label>
-<input type="text" name="linkedin" placeholder="https://linkedin.com/in/username">
-
-<button class="btn" name="apply">Submit Application</button>
-
-</form>
-
-</div>
-
-<footer class="footer">
-© 2026 JobBoard. All rights reserved.
-</footer>
-
-</body>
-</html>
+<main id="main" class="subpage">
+    <a href="job-details.php?id=<?= (int) $job_id ?>" class="back-link">Back to job details</a>
+    <section class="panel form-panel" aria-labelledby="apply-title">
+        <h1 id="apply-title">Apply for this role</h1>
+        <p>Share your CV and any other details you’d like the hiring team to see.</p>
+        <?php if (!empty($feedback)): ?>
+            <p class="notice notice-error" role="alert"><?= h($feedback) ?></p>
+        <?php endif; ?>
+        <form method="post" enctype="multipart/form-data">
+            <div class="form-field">
+                <label for="cv">CV or résumé</label>
+                <input type="file" id="cv" name="cv" required>
+            </div>
+            <div class="form-field">
+                <label for="cover-letter">Cover letter <small>(optional)</small></label>
+                <textarea id="cover-letter" name="cover_letter"></textarea>
+            </div>
+            <div class="form-field">
+                <label for="linkedin">LinkedIn profile <small>(optional)</small></label>
+                <input type="text" id="linkedin" name="linkedin" placeholder="https://linkedin.com/in/username">
+            </div>
+            <button class="button button-primary" name="apply">Submit application</button>
+        </form>
+    </section>
+</main>
+<?php require __DIR__ . '/includes/footer.php'; ?>

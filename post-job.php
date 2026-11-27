@@ -25,55 +25,41 @@ header("Location: employer/dashboard.php?posted=success");
 exit();
 
 }else{
-echo "Error posting job.";
+$error = "Could not publish the job. Please try again.";
 }
 }
 
 
+$pageTitle = 'Post a job';
+require __DIR__ . '/includes/header.php';
 ?>
-
-<!DOCTYPE html>
-<html>
-<head>
-<title>Post Job</title>
-<link rel="stylesheet" href="assets/style.css">
-</head>
-
-<body>
-
-<div class="form-box">
-
-<h2>Post a Job</h2>
-
-<?php
-if(isset($message)){
-echo "<p class='success-msg'>$message</p>";
-}
-?>
-
-<form method="POST">
-
-<label>Job Title</label>
-<input type="text" name="title" required>
-
-<label>Job Description</label>
-<textarea name="description" required></textarea>
-
-<label>Location</label>
-<input type="text" name="location" required>
-
-<label>Salary</label>
-<input type="text" name="salary">
-
-<button class="btn" name="post_job">Post Job</button>
-
-</form>
-
-</div>
-
-<footer class="footer">
-© 2026 JobBoard. All rights reserved.
-</footer>
-
-</body>
-</html>
+<main id="main" class="subpage">
+    <a href="employer/dashboard.php" class="back-link">Back to employer dashboard</a>
+    <section class="panel form-panel" aria-labelledby="post-title">
+        <h1 id="post-title">Post a job</h1>
+        <p>Add the role details candidates will see on JobBoard.</p>
+        <?php if (!empty($error)): ?>
+            <p class="notice notice-error" role="alert"><?= h($error) ?></p>
+        <?php endif; ?>
+        <form method="post">
+            <div class="form-field">
+                <label for="title">Job title</label>
+                <input type="text" id="title" name="title" required>
+            </div>
+            <div class="form-field">
+                <label for="description">Job description</label>
+                <textarea id="description" name="description" required></textarea>
+            </div>
+            <div class="form-field">
+                <label for="location">Location</label>
+                <input type="text" id="location" name="location" required>
+            </div>
+            <div class="form-field">
+                <label for="salary">Salary <small>(optional)</small></label>
+                <input type="text" id="salary" name="salary" placeholder="e.g. $80,000–$95,000">
+            </div>
+            <button class="button button-primary" name="post_job">Publish job</button>
+        </form>
+    </section>
+</main>
+<?php require __DIR__ . '/includes/footer.php'; ?>

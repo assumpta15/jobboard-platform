@@ -23,7 +23,7 @@ A full-stack job recruitment platform built with PHP and MySQL.
 ## Screenshots
 
 ### Homepage
-![Homepage](screenshots/homepage.png)
+![Redesigned homepage with sample listings](screenshots/homepage.jpg)
 
 ### Employer Dashboard
 ![Employer Dashboard](screenshots/employer-dashboard.png)
