@@ -1,9 +1,10 @@
 <?php
 $pageTitle = $pageTitle ?? 'Find jobs';
 $basePath = $basePath ?? '';
+$activePage = $activePage ?? '';
 $role = $_SESSION['role'] ?? null;
 $signedIn = isset($_SESSION['user_id']);
-$employerLink = $signedIn ? $basePath . 'post-job.php' : $basePath . 'register.php?role=employer';
+$employerLink = $signedIn && $role === 'employer' ? $basePath . 'post-job.php' : $basePath . 'register.php?role=employer';
 
 function h($value): string
 {
@@ -26,7 +27,9 @@ function h($value): string
         <a class="brand" href="<?= h($basePath) ?>index.php">JobBoard</a>
 
         <div class="nav-links">
-            <a href="<?= h($basePath) ?>index.php"<?= $pageTitle === 'Find jobs' ? ' aria-current="page"' : '' ?>>Find jobs</a>
+            <a href="<?= h($basePath) ?>index.php"<?= $activePage === 'home' ? ' aria-current="page"' : '' ?>>Home</a>
+            <a href="<?= h($basePath) ?>jobs.php"<?= $activePage === 'jobs' ? ' aria-current="page"' : '' ?>>Find jobs</a>
+            <a href="<?= h($basePath) ?>employers.php"<?= $activePage === 'employers' ? ' aria-current="page"' : '' ?>>For employers</a>
             <?php if ($role === 'employer'): ?>
                 <a href="<?= h($basePath) ?>employer/dashboard.php">Employer dashboard</a>
             <?php elseif ($role === 'seeker'): ?>
@@ -39,7 +42,7 @@ function h($value): string
                 <a class="button button-outline" href="<?= h($basePath) ?>logout.php">Sign out</a>
             <?php else: ?>
                 <a href="<?= h($basePath) ?>login.php">Sign in</a>
-                <a class="button button-primary" href="<?= h($basePath) ?>register.php">Create account</a>
+                <a class="button button-outline" href="<?= h($basePath) ?>register.php">Create account</a>
             <?php endif; ?>
         </div>
     </nav>

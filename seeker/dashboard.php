@@ -26,7 +26,7 @@ require __DIR__ . '/../includes/header.php';
             <h1>My applications</h1>
             <p>Welcome, <?= h($_SESSION['name']) ?>. Track the roles you’ve applied for.</p>
         </div>
-        <a class="button button-primary" href="../index.php">Browse jobs</a>
+        <a class="button button-primary" href="../jobs.php">Browse jobs</a>
     </header>
 
     <?php if (isset($_GET['submitted'])): ?>

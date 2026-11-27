@@ -18,7 +18,7 @@ $pageTitle = $job['title'] ?? 'Job not found';
 require __DIR__ . '/includes/header.php';
 ?>
 <main id="main" class="subpage">
-    <a class="back-link" href="index.php">Back to all jobs</a>
+    <a class="back-link" href="jobs.php">Back to all jobs</a>
     <?php if ($job): ?>
         <article class="panel">
             <p class="company-name"><?= h($job['company_name']) ?></p>
