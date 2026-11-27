@@ -15,7 +15,7 @@ function h($value): string
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f6f8f4">
+    <meta name="theme-color" content="#f6f8fb">
     <title><?= h($pageTitle) ?> | JobBoard</title>
     <link rel="stylesheet" href="<?= h($basePath) ?>assets/style.css">
 </head>
@@ -23,10 +23,7 @@ function h($value): string
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
     <nav class="page-width site-nav" aria-label="Main navigation">
-        <a class="brand" href="<?= h($basePath) ?>index.php">
-            <span class="brand-mark" aria-hidden="true"></span>
-            JobBoard<span class="brand-dot">.</span>
-        </a>
+        <a class="brand" href="<?= h($basePath) ?>index.php">JobBoard</a>
 
         <div class="nav-links">
             <a href="<?= h($basePath) ?>index.php"<?= $pageTitle === 'Find jobs' ? ' aria-current="page"' : '' ?>>Find jobs</a>

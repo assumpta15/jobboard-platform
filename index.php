@@ -32,24 +32,19 @@ require __DIR__ . '/includes/header.php';
 ?>
 
 <main id="main" class="page-width jobs-page">
-    <section class="search-hero" aria-labelledby="hero-title">
-        <div class="hero-art" aria-hidden="true"><span></span></div>
-        <div class="hero-copy">
-            <p class="eyebrow">Job search</p>
-            <h1 id="hero-title">Find work<br>that fits.</h1>
-            <p>Explore open roles, meet your next team, and apply in one place.</p>
-        </div>
+    <section class="search-panel" aria-labelledby="search-title">
+        <h1 id="search-title">Find a job</h1>
 
         <form class="job-search" method="get">
             <div class="search-field">
-                <label for="search">What</label>
+                <label for="search">Keyword</label>
                 <input id="search" name="search" type="search" value="<?= h($search) ?>" placeholder="Job title, skill, or company">
             </div>
             <div class="search-field">
-                <label for="location">Where</label>
+                <label for="location">Location</label>
                 <input id="location" name="location" type="search" value="<?= h($location) ?>" placeholder="City or remote">
             </div>
-            <button class="button button-lime" type="submit">Search jobs</button>
+            <button class="button button-primary" type="submit">Search jobs</button>
         </form>
     </section>
 
@@ -57,7 +52,7 @@ require __DIR__ . '/includes/header.php';
         <section class="job-results" aria-labelledby="results-title">
             <div class="section-top">
                 <div>
-                    <h2 id="results-title"><?= $filtered ? 'Search results' : 'Latest openings' ?></h2>
+                    <h2 id="results-title"><?= $filtered ? 'Search results' : 'Latest job listings' ?></h2>
                     <p><?= $count ?> <?= $count === 1 ? 'role' : 'roles' ?> found</p>
                 </div>
                 <?php if ($filtered): ?>
@@ -66,22 +61,17 @@ require __DIR__ . '/includes/header.php';
             </div>
 
             <?php while ($job = $jobs->fetch_assoc()): ?>
-                <?php
-                $company = $job['company_name'] ?: 'Employer';
-                preg_match('/^./us', $company, $initial);
-                ?>
                 <article class="listing-card">
-                    <span class="company-mark" aria-hidden="true"><?= h($initial[0] ?? '?') ?></span>
                     <div class="listing-copy">
-                        <p class="company-name"><?= h($company) ?></p>
                         <h3><a href="job-details.php?id=<?= (int) $job['id'] ?>"><?= h($job['title']) ?></a></h3>
-                        <ul class="tags" aria-label="Role details">
+                        <ul class="listing-meta" aria-label="Role details">
+                            <li><?= h($job['company_name'] ?: 'Employer') ?></li>
                             <li><?= h($job['location']) ?></li>
                             <?php if (!empty($job['salary'])): ?><li><?= h($job['salary']) ?></li><?php endif; ?>
                         </ul>
                         <p class="listing-description"><?= h($job['description']) ?></p>
                     </div>
-                    <a class="button button-outline listing-action" href="apply.php?job_id=<?= (int) $job['id'] ?>">Apply now</a>
+                    <a class="button button-primary listing-action" href="apply.php?job_id=<?= (int) $job['id'] ?>">Apply now</a>
                 </article>
             <?php endwhile; ?>
 
@@ -108,10 +98,9 @@ require __DIR__ . '/includes/header.php';
                 </div>
             <?php else: ?>
                 <div class="aside-card">
-                    <span class="aside-mark" aria-hidden="true"></span>
-                    <h2>Hiring for your team?</h2>
-                    <p>Publish an opening and review applications in your employer dashboard.</p>
-                    <a class="button button-primary" href="<?= h($employerLink) ?>">Post a job</a>
+                    <h2>For employers</h2>
+                    <p>Post jobs and review applications from your dashboard.</p>
+                    <a class="button button-outline" href="<?= h($employerLink) ?>">Post a job</a>
                 </div>
             <?php endif; ?>
         </aside>
